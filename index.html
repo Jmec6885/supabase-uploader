@@ -4249,7 +4249,7 @@ const tableConfigs = {
             { key: 'NombreCliente', label: 'Nombre Cliente', type: 'like', oculto: true }
         ],
         resultFields: ['CuentaContrato', 'Medidor', 'NombreCliente', 'Direccion', 'ComentarioGeneral'],
-        actions: ['Coordenadas', 'Coordenadasgis', 'FotoLink', 'Grafica']
+        actions: ['Coordenadas', 'Coordenadasgis', 'Fotolink', 'Grafica']
     },
     'Consumos': {
         title: 'Consumos',
@@ -4269,7 +4269,7 @@ const tableConfigs = {
             { key: 'CuentaContrato', label: 'Cuenta/Contrato', type: 'exact' }
         ],
         resultFields: ['Medidor', 'CuentaContrato'],
-        actions: ['CoordenadasLector', 'CoordenadasGis']
+        actions: ['CoordenadasLector', 'Coordenadasgis']
     },
     'OS Pendientes': {
         title: 'OS Pendientes',
@@ -4282,7 +4282,7 @@ const tableConfigs = {
             { key: 'NombreCliente', label: 'Nombre Cliente', type: 'like' }
         ],
         resultFields: ['OSATMO', 'OSSAP', 'CuentaContrato', 'Medidor', 'NombreCliente', 'Comentario'],
-        actions: ['Coordenadas', 'FotoLink', 'CoordenadasGis']
+        actions: ['Coordenadas', 'Fotolink', 'Coordenadasgis']
     },
     'OSCerradas': {
         title: 'OS Cerradas',
@@ -4295,7 +4295,7 @@ const tableConfigs = {
             { key: 'NombreCliente', label: 'Nombre Cliente', type: 'like' }
         ],
         resultFields: ['OSATOMO', 'OSSAP', 'CuentaContrato', 'Medidor', 'NombreCliente', 'Comentario'],
-        actions: ['Coordenadas', 'FotoLink']
+        actions: ['Coordenadas', 'Fotolink']
     },
     'tx_y_cortes': {
         title: 'tx_y_cortes',
@@ -16767,8 +16767,8 @@ function generarBotonesAccion(item, index, config) {
         if (!val) return;
 
         const isCoordenadasLector = (action === 'Coordenadas' || action === 'CoordenadasLector');
-        const isCoordenadasGis = (action === 'Coordendasgis' || action === 'CoordenadasGis');
-        const isFotoLink = (action === 'FotoLink' || action === 'fotolink');
+        const isCoordenadasGis = (action === 'Coordendasgis' || action === 'CoordenadasGis' || action === 'Coordenadasgis');
+        const isFotoLink = (action === 'FotoLink' || action === 'fotolink' || action === 'Fotolink');
         const isGrafica = (action === 'Grafica');
 
         if (isCoordenadasLector) {
@@ -17024,7 +17024,7 @@ function mostrarDetalleRelacionados(tabla) {
 
       if (action.toLowerCase().includes('coordenadas')) {
         html += `<button class="btn btn-secondary" onclick="abrirCoordenadas('${val}')">📍 Coordenadas</button>`;
-      } else if (action === 'FotoLink' || action === 'fotolink') {
+      } else if (action === 'Fotolink' || action === 'fotolink') {
         html += `<button class="btn btn-secondary" onclick="verFoto('${val}')">📸 Ver Foto</button>`;
       }
     });
