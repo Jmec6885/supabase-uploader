@@ -2379,7 +2379,7 @@ function calcularFechaFin() {
         if (isNaN(fecha.getTime())) throw new Error('Fecha inválida');
         
         fecha.setDate(fecha.getDate() + 1);
-        inputFin.value = fecha.toISOString().split('T')[0];
+        inputFin.value = formatearFechaElSalvador(fecha);
         
     } catch (error) {
         console.error('❌ Error calculando fecha:', error);
@@ -2574,7 +2574,7 @@ else {
         if (fechaInicio) {
             const fecha = new Date(fechaInicio + 'T00:00:00');
             fecha.setDate(fecha.getDate() + 1);
-            const fechaCalculada = fecha.toISOString().split('T')[0];
+            const fechaCalculada = formatearFechaElSalvador(fecha);
             
             if (fechaFinInput) fechaFinInput.value = fechaCalculada;
             fechaFin = fechaCalculada;
@@ -2771,7 +2771,7 @@ function calcularFinDescansoCiclo() {
     
     const fecha = new Date(inicio + 'T00:00:00');
     fecha.setDate(fecha.getDate() + 1);
-    finInput.value = fecha.toISOString().split('T')[0];
+    finInput.value = formatearFechaElSalvador(fecha);
 }
 
 // 4. Función para guardar descanso del ciclo
@@ -3798,7 +3798,7 @@ function calcularFechaFinPoda() {
     const fecha = new Date(fechaInicio + 'T00:00:00');
     fecha.setDate(fecha.getDate() + 1); // Día consecutivo
     
-    const fechaFin = fecha.toISOString().split('T')[0];
+    const fechaFin = formatearFechaElSalvador(fecha);
     inputFin.value = fechaFin;
 }
 
