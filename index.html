@@ -3983,7 +3983,14 @@ async function limpiarTurnosViejos() {
 }
 
 
+const ROLES_MENU_REDUCIDO = ['Supervisor', 'Consulta', 'Contratista'];
+const MODULOS_MENU_REDUCIDO = ['consultas_servicios', 'OS Pendientes', 'tx_y_cortes'];
 
+const PERMISOS_MENU_REDUCIDO = {
+    'consultas_servicios': ['Administrador', 'Supervisor', 'Bodega', 'ATTF', 'Contratista', 'Consulta', 'Lectura', 'Poda'],
+    'OS Pendientes': ['Administrador', 'Despacho', 'Supervisor', 'Contratista', 'Consulta'],
+    'tx_y_cortes': ['Administrador', 'Supervisor', 'Bodega', 'ATTF', 'Contratista', 'Consulta', 'Poda', 'Despacho']
+};
 
 // ========================================
 // 🛡️ CONTROL DE VISIBILIDAD POR ROL
@@ -4021,6 +4028,19 @@ function mostrarTablasSegunRol() {
         console.log('✅ Administrador: Todas las tablas visibles');
         return;
     }
+
+if (ROLES_MENU_REDUCIDO.includes(rol)) {
+    tableOptions.forEach(option => {
+        const action = option.getAttribute('onclick') || '';
+        const modulo = MODULOS_MENU_REDUCIDO.find(m => action.includes(m));
+        const permitido = !!modulo &&
+            Array.isArray(PERMISOS_MENU_REDUCIDO[modulo]) &&
+            PERMISOS_MENU_REDUCIDO[modulo].includes(rol);
+        option.style.display = permitido ? 'block' : 'none';
+    });
+    console.log('Menú reducido aplicado para rol', rol);
+    return;
+}
 
    // 🎯 SUPERVISOR - TODO EXCEPTO usuarios y mapa_rutas
 if (rol === 'Supervisor') {
@@ -4234,6 +4254,18 @@ async function incrementarContadorBusquedas() {
     } catch (error) {
         console.error('Error general en contador de búsquedas:', error.message);
     }
+}
+
+const CAMPOS_BUSQUEDA_REDUCIDOS = {
+    'consultas_servicios': ['Medidor'],
+    'OS Pendientes': ['OSATMO', 'OSSAP']
+};
+
+function filtrarCamposBusquedaPorRol(tabla, fields) {
+    if (!currentUser || currentUser.rol === 'Administrador') return fields;
+    const permitidos = CAMPOS_BUSQUEDA_REDUCIDOS[tabla];
+    if (!permitidos) return fields;
+    return fields.filter(f => permitidos.includes(f.key));
 }
 
     // ========================================
@@ -5132,6 +5164,8 @@ async function logout() {
         console.log('📝 Generando campos estándar para:', selectedTable);
         
         let html = '<div class="search-grid">'; 
+
+config = { ...config, fields: filtrarCamposBusquedaPorRol(selectedTable, config.fields) };
 
         config.fields.forEach(field => {
             // 🚫 FILTRO DE SEGURIDAD: Ocultar búsqueda por NombreCliente para roles no autorizados
@@ -16547,65 +16581,70 @@ function mostrarResultadosKML(resultadosConCoordenadas, totalResultados) {
 // ===================================================================
 
 function mostrarResultados(resultados) {
-    const container = document.getElementById('searchResults');
-    const config = tableConfigs[selectedTable];
- 
-    consultasData = resultados;
+    const container = document.getElementById('searchResults');
+    const config = tableConfigs[selectedTable];
 
-    if (resultados.length === 0) {
-        container.innerHTML = '<div class="result-card">❌ No se encontraron resultados</div>';
-        return;
-    }
+    consultasData = resultados;
 
-    let html = `<div class="result-header">✅ Se encontraron ${resultados.length} resultado(s)</div>`;
- 
-    resultados.forEach((item, index) => {
-        html += `<div class="result-card"><div class="result-header">Resultado ${index + 1}</div>`;
+    if (resultados.length === 0) {
+        container.innerHTML = '<div class="result-card">❌ No se encontraron resultados</div>';
+        return;
+    }
 
- 	// Buscar si tiene coordenada real guardada
-// Buscar si tiene coordenada real guardada
-if (selectedTable === 'consultas_servicios' || selectedTable === 'OS Pendientes' || selectedTable === 'OSCerradas') {
-    verificarCoordenadaReal(item.CuentaContrato, item.Medidor, index);
-}
-        config.resultFields.forEach(field => {
-    // 🚫 OCULTAR SOLO EN CONSULTAS_SERVICIOS Y SOLO PARA BÚSQUEDA, NO PARA VISUALIZACIÓN
-    // ✅ PERMITIR QUE NOMBRECLIENTE SE MUESTRE EN RESULTADOS PARA TODOS (puede venir en comentario)
-    
-    
-    let valor = String(item[field] || 'N/A');
-    
-    // ✅ FORMATEAR COMENTARIOS (aquí sí se muestra el nombre si viene dentro del texto)
-    if ((field === 'Comentario' || field === 'ComentarioGeneral') && valor !== 'N/A') {
-        valor = formatearComentario(valor);
-        html += `<div class="result-item"><strong>${field}:</strong>
-            <div style="margin-left: 10px; line-height: 1.6;">${valor}</div></div>`;
-    } else {
-        html += `<div class="result-item"><strong>${field}:</strong> ${valor}</div>`;
-    }
-});
- 
-        html += generarBotonesAccion(item, index, config);
+    let html = `<div class="result-header">✅ Se encontraron ${resultados.length} resultado(s)</div>`;
 
-// Botón Coordenadas Reales (consultas_servicios, OS Pendientes, OS Cerradas)
-if (selectedTable === 'consultas_servicios' || selectedTable === 'OS Pendientes' || selectedTable === 'OSCerradas') {
-    html += `<div style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #e2e8f0;">
-        <button class="btn btn-secondary" onclick="capturarCoordenadaReal('${item.CuentaContrato}', '${item.Medidor}', ${index})" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
-            📍 Capturar Coordenada Real
-        </button>
-        <div id="coordRealDisplay\_${index}" style="margin-top: 10px;"></div>
-    </div>`;
-}
-        html += '</div>'; // Cierre result-card
-    });
+    resultados.forEach((item, index) => {
+        html += `<div class="result-card"><div class="result-header">Resultado ${index + 1}</div>`;
 
-    // Botón KML si hay coordenadas
-    if (tieneCoordenadasValidas(resultados)) {
-        html += `<div style="margin-top: 20px; text-align: center; padding: 0 10px;">
-                    <button class="btn btn-secondary" onclick="descargarKML()" style="width: 100%; max-width: 280px;">📥 Descargar KML</button>
-                 </div>`;
-    }
- 
-    container.innerHTML = html;
+        // Buscar si tiene coordenada real guardada
+        if (selectedTable === 'consultas_servicios' || selectedTable === 'OS Pendientes' || selectedTable === 'OSCerradas') {
+            verificarCoordenadaReal(item.CuentaContrato, item.Medidor, index);
+        }
+
+        config.resultFields.forEach(field => {
+
+            // ⬇️⬇️⬇️ BLOQUE NUEVO: ocultar campos vacíos o N/A en Consultas de Servicios
+            if (selectedTable === 'consultas_servicios') {
+                const crudo = item[field];
+                const texto = (crudo === null || crudo === undefined) ? '' : String(crudo).trim();
+                if (texto === '' || texto.toUpperCase() === 'N/A') return;
+            }
+            // ⬆️⬆️⬆️ FIN DEL BLOQUE NUEVO
+
+            let valor = String(item[field] || 'N/A');
+
+            // ✅ FORMATEAR COMENTARIOS
+            if ((field === 'Comentario' || field === 'ComentarioGeneral') && valor !== 'N/A') {
+                valor = formatearComentario(valor);
+                html += `<div class="result-item"><strong>${field}:</strong>
+                    <div style="margin-left: 10px; line-height: 1.6;">${valor}</div></div>`;
+            } else {
+                html += `<div class="result-item"><strong>${field}:</strong> ${valor}</div>`;
+            }
+        });
+
+        html += generarBotonesAccion(item, index, config);
+
+        // Botón Coordenadas Reales (consultas_servicios, OS Pendientes, OS Cerradas)
+        if (selectedTable === 'consultas_servicios' || selectedTable === 'OS Pendientes' || selectedTable === 'OSCerradas') {
+            html += `<div style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #e2e8f0;">
+                <button class="btn btn-secondary" onclick="capturarCoordenadaReal('${item.CuentaContrato}', '${item.Medidor}', ${index})" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                    📍 Capturar Coordenada Real
+                </button>
+                <div id="coordRealDisplay_${index}" style="margin-top: 10px;"></div>
+            </div>`;
+        }
+        html += '</div>'; // Cierre result-card
+    });
+
+    // Botón KML si hay coordenadas
+    if (tieneCoordenadasValidas(resultados)) {
+        html += `<div style="margin-top: 20px; text-align: center; padding: 0 10px;">
+                    <button class="btn btn-secondary" onclick="descargarKML()" style="width: 100%; max-width: 280px;">📥 Descargar KML</button>
+                 </div>`;
+    }
+
+    container.innerHTML = html;
 }
 
  	// ========================================
